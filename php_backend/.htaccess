@@ -1,0 +1,23 @@
+RewriteEngine On
+
+# ─── Critical: Pass Authorization header to PHP on Windows XAMPP ───
+# Without this, getallheaders() and $_SERVER['HTTP_AUTHORIZATION']
+# are both empty on Windows Apache.
+RewriteCond %{HTTP:Authorization} ^(.+)$
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+# Handle OPTIONS preflight globally
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^(.*)$ api/$1 [L,R=200]
+
+# Deny access to config directory
+<FilesMatch "db\.php$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Deny access to hidden files
+<FilesMatch "^\.">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

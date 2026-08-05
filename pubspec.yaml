@@ -1,0 +1,32 @@
+name: ai_attendance
+description: AI-Powered Smart Attendance Management System
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.0
+  provider: ^6.1.1
+  shared_preferences: ^2.2.2
+  camera: ^0.12.0+1
+  image_picker: ^1.0.7
+  fl_chart: ^1.2.0
+  intl: ^0.20.2
+  flutter_local_notifications: ^22.0.1
+  file_picker: ^11.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

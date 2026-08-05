@@ -1,0 +1,72 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-ai_attendance_db}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-rootpass}
+      DB_NAME: ${DB_NAME:-ai_attendance_db}
+      SECRET_KEY: ${SECRET_KEY}
+      SSL_ENABLED: "false"
+      RATE_LIMIT_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+      - ./ai_models:/app/ai_models
+    restart: unless-stopped
+
+  backup:
+    image: alpine:latest
+    volumes:
+      - mysql_data:/data/mysql
+      - ./backups:/backups
+    entrypoint: |
+      sh -c "
+      apk add --no-cache mysql-client
+      while true; do
+        mysqldump -h db -u root -p\$\{DB_PASSWORD\} \$\{DB_NAME\} > /backups/db_\$(date +%Y%m%d_%H%M%S).sql
+        find /backups -name '*.sql' -mtime +30 -delete
+        sleep 86400
+      done
+      "
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
+  redis_data:
