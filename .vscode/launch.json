@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Flutter App (Chrome - Web)",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "chrome"
+        },
+        {
+            "name": "Flutter App (Windows Desktop)",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "windows"
+        },
+        {
+            "name": "Python AI Backend",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/python_backend/app.py",
+            "console": "integratedTerminal"
+        }
+    ]
+}
